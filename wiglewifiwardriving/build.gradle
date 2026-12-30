@@ -41,6 +41,7 @@ android {
     }
     buildFeatures {
         buildConfig = true
+        aidl = true
     }
 
     buildTypes {
@@ -110,6 +111,8 @@ configurations.configureEach {
 }
 
 dependencies {
+    implementation 'dev.rikka.shizuku:api:13.1.5'
+    implementation 'dev.rikka.shizuku:provider:13.1.5'
     implementation 'androidx.drawerlayout:drawerlayout:1.2.0'
     implementation "androidx.legacy:legacy-support-v4:1.0.0"
     implementation "androidx.legacy:legacy-support-core-utils:1.0.0"

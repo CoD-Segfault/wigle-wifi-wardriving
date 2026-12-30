@@ -598,6 +598,15 @@ public final class SettingsFragment extends Fragment implements DialogListener {
                     }
                 }
             });
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                PrefsBackedCheckbox.prefBackedCheckBox(thisActivity, view, R.id.shizuku_scan,
+                        PreferenceKeys.PREF_USE_SHIZUKU, false, enabled -> {
+                            if (enabled) ShizukuScan.enable(thisActivity, true);
+                            else ShizukuScan.disable();
+                        });
+            } else {
+                view.findViewById(R.id.shizuku_scan).setVisibility(GONE);
+            }
             PrefsBackedCheckbox.prefBackedCheckBox(thisActivity, view, R.id.bluetooth_ena, PreferenceKeys.PREF_SCAN_BT, true, value -> {
                 Logging.info("Signaling bluetooth change: " + value);
                 final MainActivity ma = MainActivity.getMainActivity();

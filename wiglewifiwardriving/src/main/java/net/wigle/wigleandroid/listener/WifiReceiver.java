@@ -22,6 +22,7 @@ import net.wigle.wigleandroid.model.ConcurrentLinkedHashMap;
 import net.wigle.wigleandroid.db.DatabaseHelper;
 import net.wigle.wigleandroid.ListFragment;
 import net.wigle.wigleandroid.MainActivity;
+import net.wigle.wigleandroid.ShizukuScan;
 import net.wigle.wigleandroid.model.LatLng;
 import net.wigle.wigleandroid.model.Network;
 import net.wigle.wigleandroid.ui.NetworkListUtil;
@@ -45,6 +46,7 @@ import android.os.BatteryManager;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.RemoteException;
 import android.os.PowerManager;
 
 /**
@@ -731,6 +733,7 @@ public class WifiReceiver extends BroadcastReceiver {
         boolean submitted = false;
 
         if (mainActivity.isScanning()) {
+            final SharedPreferences prefs = mainActivity.getSharedPreferences(PreferenceKeys.SHARED_PREFS, 0);
             final long now = System.currentTimeMillis();
             final boolean deviceIdle = isDeviceIdle();
             if (deviceIdle) {
@@ -741,11 +744,21 @@ public class WifiReceiver extends BroadcastReceiver {
                 scanInFlight = true;
                 submitted = true;
                 lastStartScanAttemptMs = now;
+                final boolean useShizuku = prefs.getBoolean(PreferenceKeys.PREF_USE_SHIZUKU, false);
                 wifiScanExecutor.execute(() -> {
                     boolean success = false;
                     try {
                         if (wifiManager != null) {
-                            success = wifiManager.startScan();
+                            if (useShizuku && ShizukuScan.isAvailable()) {
+                                try {
+                                    success = ShizukuScan.startScan();
+                                } catch (RemoteException | RuntimeException e) {
+                                    Logging.warn("Shizuku unavailable, using Android", e);
+                                    success = wifiManager.startScan();
+                                }
+                            } else {
+                                success = wifiManager.startScan();
+                            }
                         }
                     } catch (Exception ex) {
                         Logging.warn("exception starting scan: " + ex, ex);
@@ -773,7 +786,6 @@ public class WifiReceiver extends BroadcastReceiver {
                 lastScanResponseTime = now;
             } else {
                 final long sinceLastScan = now - lastScanResponseTime;
-                final SharedPreferences prefs = mainActivity.getSharedPreferences( PreferenceKeys.SHARED_PREFS, 0 );
                 final long resetWifiPeriod = prefs.getLong(
                         PreferenceKeys.PREF_RESET_WIFI_PERIOD, MainActivity.DEFAULT_RESET_WIFI_PERIOD );
 

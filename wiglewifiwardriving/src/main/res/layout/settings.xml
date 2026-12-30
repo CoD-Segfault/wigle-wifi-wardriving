@@ -376,6 +376,12 @@
         style="@style/WiGLESectionHeader"
         />
 
+    <CheckBox android:id="@+id/shizuku_scan"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:saveEnabled="false"
+        android:text="@string/shizuku_scan" />
+
     <CheckBox android:id="@+id/bluetooth_ena"
         android:layout_width="fill_parent"
         android:layout_height="wrap_content"

@@ -339,6 +339,7 @@
     <string name="settings_gen_head">General Settings</string>
     <string name="settings_map_head">Map Settings</string>
     <string name="settings_scan_head">Scan Settings</string>
+    <string name="shizuku_scan">Use Shizuku for Wi-Fi scans when available (requires shell access)</string>
     <string name="ssid_filter_head">SSID Filtering</string>
     <string name="mac_oui_filter_head">MAC/OUI Filtering</string>
     <string name="display_filter_button">Exclude MACs/OUIs from display…</string>

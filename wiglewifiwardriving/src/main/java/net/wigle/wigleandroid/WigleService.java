@@ -144,6 +144,9 @@ public final class WigleService extends Service {
         guardThread = new GuardThread();
         guardThread.start();
         super.onCreate();
+        if (getSharedPreferences(PreferenceKeys.SHARED_PREFS, 0).getBoolean(PreferenceKeys.PREF_USE_SHIZUKU, false)) {
+            ShizukuScan.enable(this, false);
+        }
     }
 
     @Override
@@ -152,6 +155,7 @@ public final class WigleService extends Service {
         // Make sure our notification is gone.
         shutdownNotification();
         setDone();
+        ShizukuScan.disable();
         super.onDestroy();
     }
 
