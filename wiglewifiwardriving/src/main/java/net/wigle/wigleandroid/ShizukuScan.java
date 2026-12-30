@@ -19,7 +19,7 @@ public final class ShizukuScan implements ServiceConnection {
     private static volatile ShizukuScan active;
     private final Shizuku.UserServiceArgs args;
     private final Handler main = new Handler(Looper.getMainLooper());
-    private volatile IWifiScan remote;
+    private volatile IShizukuWifiScan remote;
     private static final int REQUEST_SCAN_ACCESS = 7531;
     private static final long REBIND_MS = 30_000;
     private boolean bound;
@@ -41,7 +41,7 @@ public final class ShizukuScan implements ServiceConnection {
     };
 
     private ShizukuScan(Context context) {
-        args = new Shizuku.UserServiceArgs(new ComponentName(context, WifiScanService.class))
+        args = new Shizuku.UserServiceArgs(new ComponentName(context, ShizukuWifiScanService.class))
                 .processNameSuffix("wifi_scan").daemon(false).version(BuildConfig.VERSION_CODE);
     }
 
@@ -99,7 +99,7 @@ public final class ShizukuScan implements ServiceConnection {
     @Override public void onServiceConnected(ComponentName name, IBinder binder) {
         if (active != this || !ready || !bound) return;
         main.removeCallbacks(retry);
-        remote = IWifiScan.Stub.asInterface(binder);
+        remote = IShizukuWifiScan.Stub.asInterface(binder);
     }
 
     @Override public void onServiceDisconnected(ComponentName name) {
@@ -116,7 +116,7 @@ public final class ShizukuScan implements ServiceConnection {
 
     public static boolean startScan() throws RemoteException {
         ShizukuScan client = active;
-        IWifiScan service = client == null ? null : client.remote;
+        IShizukuWifiScan service = client == null ? null : client.remote;
         if (service == null) throw new RemoteException("Shizuku disconnected");
         try {
             // A false result is a rejection, not a reason to submit another scan.

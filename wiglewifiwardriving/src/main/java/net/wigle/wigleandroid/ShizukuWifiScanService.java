@@ -6,7 +6,7 @@ import androidx.annotation.Keep;
 
 /** Loaded by Shizuku in its own process. Expose only a single fixed request. */
 @Keep
-public final class WifiScanService extends IWifiScan.Stub {
+public final class ShizukuWifiScanService extends IShizukuWifiScan.Stub {
     @Override
     public boolean startScan() {
         try {
